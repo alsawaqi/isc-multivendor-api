@@ -1,4 +1,5 @@
 import { ref, computed } from 'vue'
+import { isAxiosError } from 'axios'
 import api from '@/services/api'
 
 const user = ref<any>(null)
@@ -8,7 +9,12 @@ let csrfPromise: Promise<void> | null = null
 async function ensureCsrf() {
   // Sanctum: initialize CSRF cookie once per page load
   if (!csrfPromise) {
-    csrfPromise = api.get('/sanctum/csrf-cookie').then(() => undefined)
+    csrfPromise = api.get('/sanctum/csrf-cookie', { timeout: 20000 })
+      .then(() => undefined)
+      .catch(error => {
+        csrfPromise = null
+        throw error
+      })
   }
   await csrfPromise
 }
@@ -29,9 +35,16 @@ export function useVendorAuth() {
   }
 
   async function login(login: string, password: string, remember = true) {
-    await ensureCsrf() // ✅ required by Sanctum SPA flow
-    const { data } = await api.post('/vendor/auth/login', { login, password, remember })
-    user.value = data.user
+    await ensureCsrf()
+    try {
+      const { data } = await api.post('/vendor/auth/login', { login, password, remember }, { timeout: 20000 })
+      if (data?.success !== true || !data.user) throw new Error('Unexpected sign-in response')
+      user.value = data.user
+    } catch (error) {
+      // On an expired session, refresh CSRF on the next manual attempt.
+      if (isAxiosError(error) && error.response?.status === 419) csrfPromise = null
+      throw error
+    }
   }
 
   // Public self-registration. Does NOT sign the vendor in — they must wait for

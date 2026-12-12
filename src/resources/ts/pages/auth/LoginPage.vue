@@ -1,6 +1,6 @@
- <!-- resources/ts/pages/auth/LoginPage.vue -->
 <script setup lang="ts">
-import { reactive, ref, computed } from 'vue'
+import { onMounted, onUnmounted, reactive, shallowRef } from 'vue'
+import { isAxiosError } from 'axios'
 import { useRouter, useRoute } from 'vue-router'
 import { useTheme } from '../../composables/useTheme'
 import { useVendorAuth } from '../../composables/useVendorAuth'
@@ -8,38 +8,60 @@ import { useVendorAuth } from '../../composables/useVendorAuth'
 const router = useRouter()
 const route = useRoute()
 const auth = useVendorAuth()
-
-const year = computed(() => new Date().getFullYear())
-
-const form = reactive({
-  email: '',     // can be email OR username (we’ll pass it as "login")
-  password: '',
-  remember: true,
-})
-
-const showPassword = ref(false)
-const isSubmitting = ref(false)
-const errorMessage = ref<string | null>(null)
-
 const { isDark, toggleTheme } = useTheme()
 
-const handleSubmit = async () => {
+const form = reactive({ login: '', password: '', remember: true })
+const showPassword = shallowRef(false)
+const showRecovery = shallowRef(false)
+const isSubmitting = shallowRef(false)
+const errorMessage = shallowRef('')
+
+let previousTitle = ''
+onMounted(() => {
+  previousTitle = document.title
+  document.title = 'Sign in | ISC Vendor Portal'
+})
+onUnmounted(() => {
+  document.title = previousTitle
+})
+
+function signInError(error: unknown): string {
+  if (isAxiosError(error)) {
+    const response = error.response
+    if (!response) return 'Could not connect. Check your connection and try again.'
+    if (response.status === 419) return 'Your session expired. Please sign in again.'
+    if (response.status === 429) return 'Too many attempts. Wait a few minutes and try again.'
+    if (response.status === 422) {
+      // Laravel puts account approval and inactive-account guidance on the login field.
+      const errors = response.data?.errors
+      const message = errors?.login?.[0] || errors?.password?.[0]
+      if (typeof message === 'string' && message !== 'Invalid credentials.') return message
+    }
+    if ([401, 422].includes(response.status)) {
+      return 'Check your email or username and password, then try again.'
+    }
+  }
+  return 'We could not sign you in. Please try again in a moment.'
+}
+
+async function handleSubmit() {
+  if (isSubmitting.value) return
+  if (!form.login.trim()) {
+    errorMessage.value = 'Enter your email or username.'
+    return
+  }
+
   isSubmitting.value = true
-  errorMessage.value = null
-
+  errorMessage.value = ''
   try {
-    // IMPORTANT: we pass email field as "login" (email or username)
-    await auth.login(form.email, form.password, form.remember)
-
-    // redirect if user tried to access protected route first
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/dashboard'
-    await router.push(redirect)
-  } catch (error: any) {
-    errorMessage.value =
-      error?.response?.data?.message ||
-      error?.response?.data?.errors?.login?.[0] ||
-      error?.message ||
-      'Login failed. Please check your credentials.'
+    await auth.login(form.login.trim(), form.password, form.remember)
+    const redirect = route.query.redirect
+    const returnToVendorPage = typeof redirect === 'string'
+      && redirect.startsWith('/') && !redirect.startsWith('//')
+      && router.resolve(redirect).meta.requiresAuth
+    await router.replace(returnToVendorPage ? redirect : '/dashboard')
+  } catch (error) {
+    errorMessage.value = signInError(error)
   } finally {
     isSubmitting.value = false
   }
@@ -47,294 +69,161 @@ const handleSubmit = async () => {
 </script>
 
 <template>
-  <div
-    class="relative min-h-screen flex items-center justify-center overflow-hidden bg-slate-50 dark:bg-slate-950 transition-colors duration-300"
+  <main
+    class="flex min-h-screen min-h-dvh items-center justify-center bg-slate-50 bg-gradient-to-br from-sky-100 via-slate-50 to-emerald-50 p-3 sm:p-6 dark:from-slate-950 dark:via-slate-900 dark:to-sky-950"
   >
-    <!-- Theme toggle -->
-    <button
-      type="button"
-      @click="toggleTheme"
-      class="z-20 absolute top-4 right-4 inline-flex items-center gap-2 rounded-full border border-slate-200/70 dark:border-slate-700/70 bg-white/80 dark:bg-slate-900/80 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
-    >
-      <span
-        class="h-4 w-4 flex items-center justify-center rounded-full bg-amber-400/90 text-[10px] shadow-sm dark:hidden"
-      >
-        ☀️
-      </span>
-      <span
-        class="h-4 w-4 hidden dark:flex items-center justify-center rounded-full bg-sky-500/90 text-[10px] shadow-sm"
-      >
-        🌙
-      </span>
-      <span class="hidden sm:inline">
-        {{ isDark ? 'Dark mode' : 'Light mode' }}
-      </span>
-    </button>
-
-    <!-- Gradient background blobs -->
-    <div
-      class="blob blob--top pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_#0ea5e966,_transparent_55%),_radial-gradient(circle_at_bottom,_#22c55e44,_transparent_55%)]"
-    ></div>
-
-    <!-- Subtle grid pattern -->
-    <div
-      class="blob blob--bottom pointer-events-none absolute inset-0 opacity-35 mix-blend-soft-light bg-[linear-gradient(to_right,_rgba(148,163,184,0.18)_1px,_transparent_1px),linear-gradient(to_bottom,_rgba(148,163,184,0.18)_1px,_transparent_1px)] bg-[size:36px_36px]"
-    ></div>
-
-    <!-- Main card (wider + animated + tilt) -->
-    <div
-      class="relative z-10 w-full max-w-3xl md:max-w-4xl mx-4 rounded-3xl bg-white/90 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700/60 shadow-soft backdrop-blur-xl overflow-hidden animate-card-pop card-tilt transition-colors duration-300"
-    >
-      <div class="grid md:grid-cols-2">
-        <!-- Left branding side -->
-        <div
-          class="hidden md:flex flex-col justify-between bg-gradient-to-br from-primary-500 to-sky-500 text-white p-8"
-        >
-          <div class="flex items-center gap-2">
-            <div
-              class="h-9 w-9 rounded-2xl bg-white/10 flex items-center justify-center shadow-md"
-            >
-              <span class="text-xl font-semibold tracking-tight">Vsss</span>
-            </div>
-            <div class="leading-tight">
-              <p class="text-sm uppercase tracking-[0.15em] text-white/70">
-                Vendor Portal
-              </p>
-              <p class="text-base font-semibold">
-                ISC Multi-Vendor
-              </p>
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <h2 class="text-xl font-semibold">
-              Welcome back, partner 👋
-            </h2>
-            <p class="text-sm text-white/80">
-              Manage your products, orders and earnings in a single, clean dashboard.
-            </p>
-          </div>
-
-          <div class="flex items-center gap-2 text-[11px] text-white/70">
-            <span class="h-[1px] flex-1 bg-white/20"></span>
-            <span>Secure vendor access</span>
-            <span class="h-[1px] flex-1 bg-white/20"></span>
+    <div class="grid w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-soft md:max-w-4xl md:grid-cols-2 dark:border-slate-700 dark:bg-slate-900">
+      <div class="hidden flex-col justify-between gap-12 bg-gradient-to-br from-sky-900 to-sky-700 p-8 text-white md:flex lg:p-10">
+        <div class="flex items-center gap-3">
+          <span aria-hidden="true" class="grid h-10 w-10 place-items-center rounded-2xl bg-white/15 text-xl font-semibold">V</span>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.15em] text-sky-100">Vendor Portal</p>
+            <p class="font-semibold">ISC Multi-Vendor</p>
           </div>
         </div>
+        <div>
+          <p class="text-3xl font-semibold tracking-tight">Welcome back</p>
+          <p class="mt-3 max-w-xs text-base leading-relaxed text-sky-50">
+            Manage your products, orders and earnings in one place.
+          </p>
+        </div>
+        <p class="text-sm text-sky-100">© {{ new Date().getFullYear() }} ISC Multi-Vendor</p>
+      </div>
 
-        <!-- Right form side -->
-        <div class="p-8 sm:p-10 bg-white/95 dark:bg-slate-900/80 transition-colors duration-300">
-          <div class="mb-6">
-            <p
-              class="text-xs font-medium tracking-[0.18em] uppercase text-primary-500 dark:text-primary-400"
-            >
-              Sign in
+      <div class="min-w-0 px-5 py-6 text-slate-900 sm:p-8 lg:p-10 dark:text-slate-50">
+        <header class="mb-6 flex items-start justify-between gap-2">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-sky-700 dark:text-sky-300">
+              ISC Vendor Portal
             </p>
-            <h1
-              class="mt-1 text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-50"
-            >
-              Vendor Login
-            </h1>
-            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Sign in to your vendor account, or register a new one below.
-            </p>
+            <h1 class="mt-1 text-2xl font-semibold tracking-tight">Sign in</h1>
+          </div>
+          <button
+            type="button"
+            :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+            :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+            class="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            @click="toggleTheme"
+          >
+            <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <g v-if="isDark">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5" />
+              </g>
+              <path v-else d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+            </svg>
+          </button>
+        </header>
+
+        <form class="space-y-4" :aria-busy="isSubmitting" @submit.prevent="handleSubmit">
+          <div>
+            <label for="login" class="mb-1.5 block text-sm font-medium">Email or username</label>
+            <input
+              id="login"
+              v-model="form.login"
+              type="text"
+              name="login"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+              :readonly="isSubmitting"
+              class="h-12 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-base focus:border-sky-600 focus:outline-none focus:ring-1 focus:ring-sky-600 dark:border-slate-600 dark:bg-slate-950 dark:focus:border-sky-400 dark:focus:ring-sky-400"
+              @input="errorMessage = ''"
+            />
           </div>
 
-          <form @submit.prevent="handleSubmit" class="space-y-5">
-            <!-- Email -->
-            <div>
-              <label
-                for="email"
-                class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
-              >
-                Email
-              </label>
-              <div
-                class="flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/60 px-3 py-2.5 focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500 transition-colors"
-              >
-                <span class="text-slate-400 text-lg">
-                  <i class="fa-regular fa-envelope"></i>
-                </span>
-                <input
-                  id="email"
-                  v-model="form.email"
-                  type="email"
-                  autocomplete="email"
-                  required
-                  class="w-full bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
-                  placeholder="you@company.com"
-                />
-              </div>
-            </div>
-
-            <!-- Password -->
-            <div>
-              <label
-                for="password"
-                class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
-              >
-                Password
-              </label>
-              <div
-                class="flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/60 px-3 py-2.5 focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500 transition-colors"
-              >
-                <span class="text-slate-400 text-lg">
-                  <i class="fa-solid fa-key"></i>
-                </span>
-                <input
-                  id="password"
-                  v-model="form.password"
-                  :type="showPassword ? 'text' : 'password'"
-                  autocomplete="current-password"
-                  required
-                  class="w-full bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
-                  placeholder="••••••••"
-                />
-                <button
-                  type="button"
-                  @click="showPassword = !showPassword"
-                  class="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-xs font-medium px-1.5 py-1 rounded-lg hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition-colors"
-                >
-                  {{ showPassword ? 'Hide' : 'Show' }}
-                </button>
-              </div>
-            </div>
-
-            <!-- Remember + Forgot -->
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <label
-                class="inline-flex items-center gap-2 cursor-pointer select-none text-slate-700 dark:text-slate-300"
-              >
-                <input
-                  v-model="form.remember"
-                  type="checkbox"
-                  class="h-3.5 w-3.5 rounded border-slate-400 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-primary-500 focus:ring-primary-500"
-                />
-                <span>Remember this device</span>
-              </label>
-
+          <div>
+            <label for="password" class="mb-1.5 block text-sm font-medium">Password</label>
+            <div class="flex h-12 items-center rounded-xl border border-slate-300 bg-slate-50 px-3 focus-within:border-sky-600 focus-within:ring-1 focus-within:ring-sky-600 dark:border-slate-600 dark:bg-slate-950 dark:focus-within:border-sky-400 dark:focus-within:ring-sky-400">
+              <input
+                id="password"
+                v-model="form.password"
+                name="password"
+                :type="showPassword ? 'text' : 'password'"
+                autocomplete="current-password"
+                required
+                :readonly="isSubmitting"
+                class="h-full min-w-0 flex-1 bg-transparent text-base focus:outline-none"
+                @input="errorMessage = ''"
+              />
               <button
                 type="button"
-                class="text-primary-600 dark:text-primary-400 hover:text-primary-500 dark:hover:text-primary-300 font-medium"
+                :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                aria-controls="password"
+                class="h-11 min-w-11 text-sm font-semibold text-sky-700 hover:underline dark:text-sky-300"
+                @click="showPassword = !showPassword"
+              >
+                {{ showPassword ? 'Hide' : 'Show' }}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-x-3 text-sm">
+              <label class="inline-flex min-h-11 cursor-pointer items-center gap-2">
+                <input
+                  v-model="form.remember"
+                  name="remember"
+                  type="checkbox"
+                  :disabled="isSubmitting"
+                  class="h-4 w-4 accent-sky-700"
+                />
+                Remember me
+              </label>
+              <button
+                type="button"
+                class="min-h-11 font-medium text-sky-700 hover:underline dark:text-sky-300"
+                :aria-expanded="showRecovery"
+                aria-controls="password-help"
+                @click="showRecovery = !showRecovery"
               >
                 Forgot password?
               </button>
             </div>
-
-            <!-- Error message -->
-            <p v-if="errorMessage" class="text-xs text-red-500 flex items-center gap-2">
-              <span
-                class="h-4 w-4 rounded-full border border-red-400 flex items-center justify-center text-[10px]"
-              >
-                !
-              </span>
-              {{ errorMessage }}
-            </p>
-
-            <!-- Submit button -->
-            <button
-              type="submit"
-              :disabled="isSubmitting"
-              class="relative w-full inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-primary-600 to-sky-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-sky-900/40 hover:shadow-lg hover:shadow-sky-900/50 transition-all disabled:opacity-60 disabled:cursor-not-allowed overflow-hidden"
+            <p
+              v-show="showRecovery"
+              id="password-help"
+              class="mt-1 rounded-xl bg-sky-50 p-3 text-sm leading-relaxed text-sky-900 dark:bg-sky-950 dark:text-sky-100"
             >
-              <span
-                v-if="isSubmitting"
-                class="h-4 w-4 border-2 border-white/40 border-t-white rounded-full animate-spin mr-2"
-              ></span>
-              <span>{{ isSubmitting ? 'Signing in...' : 'Sign in to portal' }}</span>
-            </button>
-
-            <p class="text-center text-xs text-slate-500 dark:text-slate-400">
-              New vendor?
-              <RouterLink to="/register" class="text-primary-600 dark:text-primary-400 font-medium hover:underline">
-                Create an account
-              </RouterLink>
+              Ask your ISC administrator to reset your password in <strong>Vendor Users</strong>.
+              Give them your registered email or username. Never share your password.
             </p>
-          </form>
-
-          <div
-            class="mt-6 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between"
-          >
-            <span>© {{ year }} ISC Multi-Vendor</span>
-            <span class="hidden sm:inline-flex items-center gap-1">
-              <span
-                class="h-1 w-1 rounded-full bg-emerald-400 animate-pulse"
-              ></span>
-              <span>Secure connection</span>
-            </span>
           </div>
-        </div>
+
+          <p v-if="errorMessage" role="alert" class="break-words rounded-xl bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
+            {{ errorMessage }}
+          </p>
+          <button
+            type="submit"
+            :disabled="isSubmitting"
+            class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 text-base font-semibold text-white shadow-sm hover:bg-sky-800 disabled:cursor-wait"
+          >
+            <span v-if="isSubmitting" aria-hidden="true" class="h-4 w-4 rounded-full border-2 border-white/40 border-t-white motion-safe:animate-spin"></span>
+            <span aria-live="polite">{{ isSubmitting ? 'Signing in…' : 'Sign in' }}</span>
+          </button>
+        </form>
+
+        <p class="mt-4 text-center text-sm text-slate-600 dark:text-slate-300">
+          New vendor?
+          <RouterLink to="/register" class="inline-flex min-h-11 items-center font-semibold text-sky-700 hover:underline dark:text-sky-300">
+            Create an account
+          </RouterLink>
+        </p>
       </div>
     </div>
-  </div>
+  </main>
 </template>
 
 <style scoped>
-@keyframes card-pop {
-  0% {
-    opacity: 0;
-    transform: translateY(24px) scale(0.96);
-  }
-  60% {
-    opacity: 1;
-    transform: translateY(0) scale(1.02);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+button:focus-visible,
+a:focus-visible,
+input[type="checkbox"]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 
-.animate-card-pop {
-  animation: card-pop 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-
-/* Floating blobs */
-@keyframes blob-float {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.92;
-  }
-  50% {
-    transform: translate3d(0, 12px, 0) scale(1.03);
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(0, -10px, 0) scale(1.02);
-    opacity: 0.96;
-  }
-}
-
-.blob {
-  animation: blob-float 18s ease-in-out infinite alternate;
-  will-change: transform, opacity;
-}
-
-.blob--bottom {
-  animation-duration: 22s;
-  animation-delay: 4s;
-}
-
-/* Hover tilt */
-.card-tilt {
-  transform-style: preserve-3d;
-  transform-origin: center;
-  transition: transform 0.28s ease, box-shadow 0.28s ease;
-}
-
-.card-tilt:hover {
-  transform: translateY(-6px) rotateX(3deg) rotateY(-3deg) scale(1.01);
-  box-shadow: 0 32px 80px rgba(15, 23, 42, 0.85);
-}
-
-/* Respect reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .animate-card-pop,
-  .blob,
-  .card-tilt {
-    animation: none !important;
-    transition: none !important;
-    transform: none !important;
-  }
+button[type="submit"]:focus-visible {
+  outline-color: #0284c7;
 }
 </style>

@@ -1,50 +1,32 @@
-// resources/ts/composables/useTheme.ts
-import { ref, onMounted, watchEffect } from 'vue'
+import { shallowRef, watchEffect } from 'vue'
 
-const isDark = ref(false)
-
-function applyTheme() {
-  if (typeof document === 'undefined') return
-  const html = document.documentElement
-
-  if (isDark.value) {
-    html.classList.add('dark')
-  } else {
-    html.classList.remove('dark')
+function initialTheme(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    const saved = window.localStorage.getItem('theme')
+    if (saved === 'light' || saved === 'dark') return saved === 'dark'
+  } catch {
+    // Storage may be blocked. The switch still works for this page.
   }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
-onMounted(() => {
-  if (typeof window === 'undefined') return
-
-  const saved = window.localStorage.getItem('theme')
-
-  if (saved === 'dark') {
-    isDark.value = true
-  } else if (saved === 'light') {
-    isDark.value = false
-  } else {
-    // fallback to system preference
-    isDark.value = window.matchMedia &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches
-  }
-
-  applyTheme()
-})
-
+const isDark = shallowRef(initialTheme())
 watchEffect(() => {
-  if (typeof window === 'undefined') return
-  applyTheme()
-  window.localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
+  if (typeof document !== 'undefined') {
+    document.documentElement.classList.toggle('dark', isDark.value)
+  }
 })
 
 export function useTheme() {
-  const toggleTheme = () => {
+  function toggleTheme() {
     isDark.value = !isDark.value
+    try {
+      window.localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
+    } catch {
+      // Keep the current theme in memory when storage is unavailable.
+    }
   }
 
-  return {
-    isDark,
-    toggleTheme,
-  }
+  return { isDark, toggleTheme }
 }
