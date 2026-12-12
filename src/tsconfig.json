@@ -6,9 +6,8 @@
     "strict": true,
     "jsx": "preserve",
     "allowJs": true,
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["resources/ts/*"]
+      "@/*": ["./resources/ts/*"]
     },
     "types": ["vite/client"]
   },

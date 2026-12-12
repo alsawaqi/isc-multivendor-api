@@ -23,7 +23,7 @@ const { isDark, toggleTheme } = useTheme()
 const search = ref('')
 
 // ---- Identity: prefer the signed-in vendor, fall back to props ----
-const vendorNameSafe = computed(() =>
+const vendorNameSafe = computed<string>(() =>
   auth.user.value?.vendor?.Vendor_Name ||
   auth.user.value?.User_Name ||
   props.vendorName ||
