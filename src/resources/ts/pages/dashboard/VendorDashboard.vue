@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import VendorFilterDrawer from "@/components/layout/VendorFilterDrawer.vue"
 import { computed, onMounted, ref } from "vue"
 import VendorLayout from "@/components/layout/VendorLayout.vue"
 import VendorPageHeader from "@/components/layout/VendorPageHeader.vue"
@@ -182,13 +183,15 @@ onMounted(fetchDashboard)
   <VendorLayout>
     <VendorPageHeader title="Sales overview" :description="displayedRange && 'Earnings and orders · ' + displayedRange">
       <template #actions>
-        <form class="period" @submit.prevent="fetchDashboard">
-          <label>From<input v-model="dateFrom" type="date" :disabled="loading" /></label>
-          <label>To<input v-model="dateTo" type="date" :disabled="loading" /></label>
-          <button class="bg-primary-600 text-white px-4 disabled:opacity-60" :disabled="loading">
-            {{ loading ? 'Loading…' : 'Refresh' }}
-          </button>
-        </form>
+        <VendorFilterDrawer embedded-action :count="[dateFrom, dateTo].filter(Boolean).length" v-slot="{ close }">
+          <form class="period" @submit.prevent="fetchDashboard(); close()">
+            <label>From<input v-model="dateFrom" type="date" :disabled="loading" /></label>
+            <label>To<input v-model="dateTo" type="date" :disabled="loading" /></label>
+            <button class="bg-primary-600 text-white px-4 disabled:opacity-60" :disabled="loading">
+              {{ loading ? 'Loading…' : 'Refresh' }}
+            </button>
+          </form>
+        </VendorFilterDrawer>
       </template>
     </VendorPageHeader>
     <p v-if="error" role="alert" class="bg-rose-50 text-rose-800 p-4 rounded-md">

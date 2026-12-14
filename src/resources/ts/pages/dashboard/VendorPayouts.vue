@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import VendorFilterDrawer from "@/components/layout/VendorFilterDrawer.vue"
 import { computed, onMounted, ref } from "vue"
 import VendorLayout from "@/components/layout/VendorLayout.vue"
 import VendorPageHeader from "@/components/layout/VendorPageHeader.vue"
@@ -122,61 +123,63 @@ onMounted(fetchPayouts)
       </div>
     </div>
 
-    <!-- Filters -->
-    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-4">
-      <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
-        <div>
-          <label class="text-xs text-slate-500">Payout Status</label>
-          <select
-            v-model="payoutStatus"
-            class="mt-1 w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
-            @change="page = 1; fetchPayouts()"
-          >
-            <option value="all">All</option>
-            <option value="unpaid">Unpaid</option>
-            <option value="requested">Requested</option>
-            <option value="paid">Paid</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="text-xs text-slate-500">Date From</label>
-          <input
-            v-model="dateFrom"
-            type="date"
-            class="mt-1 w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
-          />
-        </div>
-
-        <div>
-          <label class="text-xs text-slate-500">Date To</label>
-          <input
-            v-model="dateTo"
-            type="date"
-            class="mt-1 w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
-          />
-        </div>
-
-        <div class="md:col-span-2">
-          <label class="text-xs text-slate-500">Search</label>
-          <div class="mt-1 flex gap-2">
-            <input
-              v-model="q"
-              type="text"
-              class="flex-1 h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
-              placeholder="Order code / payout ref / order id"
-              @keyup.enter="page = 1; fetchPayouts()"
-            />
-            <button
-              class="h-10 px-3 rounded-xl border border-slate-300 dark:border-slate-700 text-sm hover:bg-slate-50 dark:hover:bg-slate-900"
-              @click="page = 1; fetchPayouts()"
+    <VendorFilterDrawer :count="[payoutStatus !== 'all', dateFrom, dateTo, q.trim()].filter(Boolean).length" @apply="page = 1; fetchPayouts()" v-slot="{ close }">
+      <!-- Filters -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-4">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+          <div>
+            <label class="text-xs text-slate-500">Payout Status</label>
+            <select
+              v-model="payoutStatus"
+              class="mt-1 w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
+              @change="page = 1; fetchPayouts()"
             >
-              Search
-            </button>
+              <option value="all">All</option>
+              <option value="unpaid">Unpaid</option>
+              <option value="requested">Requested</option>
+              <option value="paid">Paid</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-xs text-slate-500">Date From</label>
+            <input
+              v-model="dateFrom"
+              type="date"
+              class="mt-1 w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
+            />
+          </div>
+
+          <div>
+            <label class="text-xs text-slate-500">Date To</label>
+            <input
+              v-model="dateTo"
+              type="date"
+              class="mt-1 w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
+            />
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="text-xs text-slate-500">Search</label>
+            <div class="mt-1 flex gap-2">
+              <input
+                v-model="q"
+                type="text"
+                class="flex-1 h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
+                placeholder="Order code / payout ref / order id"
+                @keyup.enter="page = 1; fetchPayouts(); close()"
+              />
+              <button
+                class="vendor-search-submit h-10 px-3 rounded-xl border border-slate-300 dark:border-slate-700 text-sm hover:bg-slate-50 dark:hover:bg-slate-900"
+                @click="page = 1; fetchPayouts()"
+              >
+                Search
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </VendorFilterDrawer>
 
     <!-- Table -->
     <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 overflow-hidden">

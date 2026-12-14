@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import VendorFilterDrawer from "@/components/layout/VendorFilterDrawer.vue"
 import { computed, onMounted, ref, watch } from "vue"
 import VendorLayout from "@/components/layout/VendorLayout.vue"
 import VendorPageHeader from "@/components/layout/VendorPageHeader.vue"
@@ -271,33 +272,35 @@ function prevPage() {
             </button>
           </div>
 
-          <!-- Search + per page -->
-          <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
-            <div class="relative">
-              <input
-                v-model="search"
-                class="w-full sm:w-80 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
-                placeholder="Search by name / code..."
-              />
-              <div
-                v-if="search"
-                class="absolute right-2 top-2.5 text-slate-400 cursor-pointer"
-                @click="search = ''"
-                title="Clear"
-              >
-                ✕
+          <VendorFilterDrawer :count="[search.trim(), perPage !== 12].filter(Boolean).length">
+            <!-- Search + per page -->
+            <div class="flex flex-col md:flex-row gap-2 md:items-center">
+              <div class="relative">
+                <input
+                  aria-label="Product search" v-model="search"
+                  class="w-full md:w-80 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
+                  placeholder="Search by name / code..."
+                />
+                <div
+                  v-if="search"
+                  class="absolute right-2 top-2.5 text-slate-400 cursor-pointer"
+                  @click="search = ''"
+                  title="Clear"
+                >
+                  ✕
+                </div>
               </div>
-            </div>
 
-            <select
-              v-model.number="perPage"
-              class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
-            >
-              <option :value="12">12 / page</option>
-              <option :value="24">24 / page</option>
-              <option :value="48">48 / page</option>
-            </select>
-          </div>
+              <select
+                aria-label="Products per page" v-model.number="perPage"
+                class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
+              >
+                <option :value="12">12 / page</option>
+                <option :value="24">24 / page</option>
+                <option :value="48">48 / page</option>
+              </select>
+            </div>
+          </VendorFilterDrawer>
         </div>
 
         <div class="h-[1px] bg-slate-100 dark:bg-slate-900"></div>

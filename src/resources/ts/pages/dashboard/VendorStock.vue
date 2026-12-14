@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import VendorFilterDrawer from "@/components/layout/VendorFilterDrawer.vue"
 import { computed, onMounted, reactive, ref, watch } from "vue"
 import VendorLayout from "@/components/layout/VendorLayout.vue"
 import VendorPageHeader from "@/components/layout/VendorPageHeader.vue"
@@ -274,44 +275,46 @@ onMounted(fetchProducts)
       </div>
 
       <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800">
-          <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3">
-            <div class="grid grid-cols-1 sm:grid-cols-[minmax(220px,1fr)_auto] gap-3 xl:min-w-[520px] lg:flex-1">
-              <div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1">Search</label>
-                <input
-                  v-model="filters.search"
-                  type="text"
-                  class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary-200"
-                  placeholder="SKU, product code, product name"
-                />
+        <VendorFilterDrawer :count="[filters.search.trim(), filters.sortBy !== 'Product_Stock', filters.sortDir !== 'asc'].filter(Boolean).length">
+          <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800">
+            <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-[minmax(220px,1fr)_auto] gap-3 xl:min-w-[520px] lg:flex-1">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 mb-1">Search</label>
+                  <input
+                    v-model="filters.search"
+                    type="text"
+                    class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary-200"
+                    placeholder="SKU, product code, product name"
+                  />
+                </div>
+                <div class="flex items-end">
+                  <button
+                    type="button"
+                    class="w-full sm:w-auto rounded-xl border border-slate-200 dark:border-slate-800 px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900"
+                    @click="resetFilters"
+                  >
+                    Reset
+                  </button>
+                </div>
               </div>
-              <div class="flex items-end">
-                <button
-                  type="button"
-                  class="w-full sm:w-auto rounded-xl border border-slate-200 dark:border-slate-800 px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900"
-                  @click="resetFilters"
-                >
-                  Reset
-                </button>
-              </div>
-            </div>
 
-            <div class="grid grid-cols-2 gap-2">
-              <select v-model="filters.sortBy" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
-                <option value="Product_Stock">Stock</option>
-                <option value="Product_Name">Name</option>
-                <option value="Product_Code">Code</option>
-                <option value="Product_Sku">SKU</option>
-                <option value="Status">Status</option>
-              </select>
-              <select v-model="filters.sortDir" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
-                <option value="asc">Asc</option>
-                <option value="desc">Desc</option>
-              </select>
+              <div class="grid grid-cols-2 gap-2">
+                <select aria-label="Sort by" v-model="filters.sortBy" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
+                  <option value="Product_Stock">Stock</option>
+                  <option value="Product_Name">Name</option>
+                  <option value="Product_Code">Code</option>
+                  <option value="Product_Sku">SKU</option>
+                  <option value="Status">Status</option>
+                </select>
+                <select aria-label="Sort direction" v-model="filters.sortDir" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
+                  <option value="asc">Asc</option>
+                  <option value="desc">Desc</option>
+                </select>
+              </div>
             </div>
           </div>
-        </div>
+        </VendorFilterDrawer>
 
         <div v-if="loading" class="py-16 text-center text-sm text-slate-500">
           Loading products...

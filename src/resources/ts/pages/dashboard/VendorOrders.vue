@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import VendorFilterDrawer from "@/components/layout/VendorFilterDrawer.vue"
 import { computed, onMounted, ref } from "vue"
 import VendorLayout from "@/components/layout/VendorLayout.vue"
 import VendorPageHeader from "@/components/layout/VendorPageHeader.vue"
@@ -144,56 +145,58 @@ onMounted(fetchOrders)
       {{ error }}
     </div>
 
-    <!-- Filters -->
-    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-4">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div>
-          <label class="text-xs text-slate-500">Status</label>
-          <select
-            v-model="status"
-            class="mt-1 w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
-            @change="page = 1; fetchOrders()"
-          >
-            <option value="all">All</option>
-            <option value="pending">Pending</option>
-            <option value="commission_set">Commission Set</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="text-xs text-slate-500">Payout Status</label>
-          <select
-            v-model="payoutStatus"
-            class="mt-1 w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
-            @change="page = 1; fetchOrders()"
-          >
-            <option value="all">All</option>
-            <option value="unpaid">Unpaid</option>
-            <option value="requested">Requested</option>
-            <option value="paid">Paid</option>
-          </select>
-        </div>
-
-        <div class="md:col-span-2">
-          <label class="text-xs text-slate-500">Search</label>
-          <div class="mt-1 flex gap-2">
-            <input
-              v-model="q"
-              type="text"
-              class="flex-1 h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
-              placeholder="Vendor order code / order id"
-              @keyup.enter="page = 1; fetchOrders()"
-            />
-            <button
-              class="h-10 px-3 rounded-xl border border-slate-300 dark:border-slate-700 text-sm hover:bg-slate-50 dark:hover:bg-slate-900"
-              @click="page = 1; fetchOrders()"
+    <VendorFilterDrawer :count="[status !== 'all', payoutStatus !== 'all', q.trim()].filter(Boolean).length" @apply="page = 1; fetchOrders()" v-slot="{ close }">
+      <!-- Filters -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div>
+            <label class="text-xs text-slate-500">Status</label>
+            <select
+              v-model="status"
+              class="mt-1 w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
+              @change="page = 1; fetchOrders()"
             >
-              Search
-            </button>
+              <option value="all">All</option>
+              <option value="pending">Pending</option>
+              <option value="commission_set">Commission Set</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-xs text-slate-500">Payout Status</label>
+            <select
+              v-model="payoutStatus"
+              class="mt-1 w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
+              @change="page = 1; fetchOrders()"
+            >
+              <option value="all">All</option>
+              <option value="unpaid">Unpaid</option>
+              <option value="requested">Requested</option>
+              <option value="paid">Paid</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="text-xs text-slate-500">Search</label>
+            <div class="mt-1 flex gap-2">
+              <input
+                v-model="q"
+                type="text"
+                class="flex-1 h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
+                placeholder="Vendor order code / order id"
+                @keyup.enter="page = 1; fetchOrders(); close()"
+              />
+              <button
+                class="vendor-search-submit h-10 px-3 rounded-xl border border-slate-300 dark:border-slate-700 text-sm hover:bg-slate-50 dark:hover:bg-slate-900"
+                @click="page = 1; fetchOrders()"
+              >
+                Search
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </VendorFilterDrawer>
 
     <!-- Table -->
     <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 overflow-hidden">

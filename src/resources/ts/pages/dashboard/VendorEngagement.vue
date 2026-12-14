@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import VendorFilterDrawer from "@/components/layout/VendorFilterDrawer.vue"
 import { computed, onMounted, reactive, ref, watch } from "vue"
 import VendorLayout from "@/components/layout/VendorLayout.vue"
 import VendorPageHeader from "@/components/layout/VendorPageHeader.vue"
@@ -178,65 +179,67 @@ onMounted(fetchRows)
       </div>
     </div>
 
-    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-4">
-      <div class="grid grid-cols-1 lg:grid-cols-[auto_180px_1fr_auto] gap-3 lg:items-end">
-        <div>
-          <span class="block text-xs text-slate-500 mb-1">Type</span>
-          <div class="inline-flex rounded-xl border border-slate-300 dark:border-slate-700 overflow-hidden" role="tablist" aria-label="Engagement type">
-            <button
-              type="button"
-              class="h-10 px-4 text-sm font-medium"
-              :class="activeTab === 'reviews' ? 'bg-primary-600 text-white' : 'bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200'"
-              @click="activeTab = 'reviews'"
-            >
-              Reviews
-            </button>
-            <button
-              type="button"
-              class="h-10 px-4 text-sm font-medium border-l border-slate-300 dark:border-slate-700"
-              :class="activeTab === 'questions' ? 'bg-primary-600 text-white' : 'bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200'"
-              @click="activeTab = 'questions'"
-            >
-              Q&A
-            </button>
+    <VendorFilterDrawer :count="[table.status, table.q.trim()].filter(Boolean).length" @apply="table.page = 1; fetchRows()" v-slot="{ close }">
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-4">
+        <div class="grid grid-cols-1 lg:grid-cols-[auto_180px_1fr_auto] gap-3 lg:items-end">
+          <div>
+            <span class="block text-xs text-slate-500 mb-1">Type</span>
+            <div class="inline-flex rounded-xl border border-slate-300 dark:border-slate-700 overflow-hidden" role="tablist" aria-label="Engagement type">
+              <button
+                type="button"
+                class="h-10 px-4 text-sm font-medium"
+                :class="activeTab === 'reviews' ? 'bg-primary-600 text-white' : 'bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200'"
+                @click="activeTab = 'reviews'"
+              >
+                Reviews
+              </button>
+              <button
+                type="button"
+                class="h-10 px-4 text-sm font-medium border-l border-slate-300 dark:border-slate-700"
+                :class="activeTab === 'questions' ? 'bg-primary-600 text-white' : 'bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200'"
+                @click="activeTab = 'questions'"
+              >
+                Q&A
+              </button>
+            </div>
           </div>
-        </div>
 
-        <label class="block">
-          <span class="text-xs text-slate-500">Status</span>
-          <select
-            v-model="table.status"
-            class="mt-1 w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
-            @change="table.page = 1; fetchRows()"
+          <label class="block">
+            <span class="text-xs text-slate-500">Status</span>
+            <select
+              v-model="table.status"
+              class="mt-1 w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
+              @change="table.page = 1; fetchRows()"
+            >
+              <option value="">All</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="reported">Reported</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </label>
+
+          <label class="block">
+            <span class="text-xs text-slate-500">Search</span>
+            <input
+              v-model="table.q"
+              type="search"
+              class="mt-1 w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
+              placeholder="Product, review, or question"
+              @keyup.enter="table.page = 1; fetchRows(); close()"
+            />
+          </label>
+
+          <button
+            type="button"
+            class="vendor-search-submit h-10 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-sm hover:bg-slate-50 dark:hover:bg-slate-900"
+            @click="table.page = 1; fetchRows()"
           >
-            <option value="">All</option>
-            <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
-            <option value="reported">Reported</option>
-            <option value="rejected">Rejected</option>
-          </select>
-        </label>
-
-        <label class="block">
-          <span class="text-xs text-slate-500">Search</span>
-          <input
-            v-model="table.q"
-            type="search"
-            class="mt-1 w-full h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
-            placeholder="Product, review, or question"
-            @keyup.enter="table.page = 1; fetchRows()"
-          />
-        </label>
-
-        <button
-          type="button"
-          class="h-10 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-sm hover:bg-slate-50 dark:hover:bg-slate-900"
-          @click="table.page = 1; fetchRows()"
-        >
-          Search
-        </button>
+            Search
+          </button>
+        </div>
       </div>
-    </div>
+    </VendorFilterDrawer>
 
     <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 overflow-hidden">
       <div v-if="loading" class="p-6 text-sm text-slate-500" role="status">
