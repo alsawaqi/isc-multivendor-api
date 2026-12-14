@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, reactive, shallowRef } from 'vue'
+import { reactive, shallowRef } from 'vue'
 import { isAxiosError } from 'axios'
 import { useRouter, useRoute } from 'vue-router'
 import { useTheme } from '../../composables/useTheme'
@@ -15,15 +15,6 @@ const showPassword = shallowRef(false)
 const showRecovery = shallowRef(false)
 const isSubmitting = shallowRef(false)
 const errorMessage = shallowRef('')
-
-let previousTitle = ''
-onMounted(() => {
-  previousTitle = document.title
-  document.title = 'Sign in | ISC Vendor Portal'
-})
-onUnmounted(() => {
-  document.title = previousTitle
-})
 
 function signInError(error: unknown): string {
   if (isAxiosError(error)) {

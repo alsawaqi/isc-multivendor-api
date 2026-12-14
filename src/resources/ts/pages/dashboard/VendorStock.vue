@@ -276,7 +276,7 @@ onMounted(fetchProducts)
       <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800">
           <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3">
-            <div class="grid grid-cols-1 sm:grid-cols-[minmax(220px,1fr)_auto] gap-3 lg:min-w-[520px]">
+            <div class="grid grid-cols-1 sm:grid-cols-[minmax(220px,1fr)_auto] gap-3 xl:min-w-[520px] lg:flex-1">
               <div>
                 <label class="block text-xs font-semibold text-slate-500 mb-1">Search</label>
                 <input

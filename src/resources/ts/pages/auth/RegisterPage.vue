@@ -111,29 +111,17 @@ const goToLogin = () => router.push('/')
       @click="toggleTheme" aria-label="Toggle theme"
       class="z-20 absolute top-4 right-4 inline-flex items-center gap-2 rounded-full border border-slate-200/70 dark:border-slate-700/70 bg-white/80 dark:bg-slate-900/80 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
     >
-      <span
-        class="h-4 w-4 flex items-center justify-center rounded-full bg-amber-400/90 text-[10px] shadow-sm dark:hidden"
-      >
-        ☀️
-      </span>
-      <span
-        class="h-4 w-4 hidden dark:flex items-center justify-center rounded-full bg-sky-500/90 text-[10px] shadow-sm"
-      >
-        🌙
-      </span>
-      <span class="hidden sm:inline">
-        {{ isDark ? 'Dark mode' : 'Light mode' }}
-      </span>
+      <span>{{ isDark ? 'Light mode' : 'Dark mode' }}</span>
     </button>
 
     <!-- Main card -->
     <div
-      class="relative z-10 w-full max-w-3xl md:max-w-4xl mx-4 my-16 rounded-3xl bg-white/90 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700/60 shadow-soft backdrop-blur-xl overflow-hidden animate-card-pop transition-colors duration-300"
+      class="relative z-10 w-full max-w-2xl lg:max-w-6xl mx-4 my-16 rounded-3xl bg-white/90 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700/60 shadow-soft backdrop-blur-xl overflow-hidden animate-card-pop transition-colors duration-300"
     >
-      <div class="grid md:grid-cols-2">
+      <div class="grid lg:grid-cols-[2fr_3fr]">
         <!-- Left branding side -->
         <div
-          class="vendor-photo hidden md:flex flex-col justify-between bg-gradient-to-br from-primary-500 to-sky-500 text-white p-8"
+          class="vendor-photo hidden lg:flex flex-col justify-between bg-gradient-to-br from-primary-500 to-sky-500 text-white p-8"
         >
           <div class="flex items-center gap-2">
             <img src="../../assets/logo.jpg" alt="ISC" class="w-20 p-1 bg-white rounded" />
@@ -166,7 +154,7 @@ const goToLogin = () => router.push('/')
 
         <!-- Right form side -->
         <div class="p-5 sm:p-10 bg-white/95 dark:bg-slate-900/80 transition-colors duration-300">
-          <img src="../../assets/logo.jpg" alt="ISC" class="w-20 mb-4 p-1 bg-white rounded md:hidden" />
+          <img src="../../assets/logo.jpg" alt="ISC" class="w-20 mb-4 p-1 bg-white rounded lg:hidden" />
           <div v-if="submitted" class="flex flex-col items-center text-center gap-4 py-6">
             <div class="h-14 w-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl">
               ✓
@@ -233,7 +221,7 @@ const goToLogin = () => router.push('/')
                     autocomplete="email"
                     required
                     class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/60 px-3 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
-                    placeholder="you@company.com"
+                    placeholder="name@example.com"
                   />
                 </div>
 
@@ -247,7 +235,7 @@ const goToLogin = () => router.push('/')
                     type="text"
                     required
                     class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/60 px-3 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
-                    placeholder="+966 5x xxx xxxx"
+                    placeholder="+968 XXXX XXXX"
                   />
                 </div>
 

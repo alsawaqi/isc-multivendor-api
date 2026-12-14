@@ -1,5 +1,8 @@
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useVendorAuth } from '../../composables/useVendorAuth'
+
+// Layouts remount on navigation. Keep the rail width until the portal is reloaded.
+export const sidebarCollapsed = ref(false)
 
 const business = [
   { path: '/dashboard', name: 'Dashboard', icon: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z' },

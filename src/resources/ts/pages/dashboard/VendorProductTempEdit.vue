@@ -474,7 +474,7 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="hidden sm:flex items-center gap-2">
             <button
               class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 disabled:opacity-50"
               :disabled="step === 1 || loading"
@@ -765,7 +765,7 @@ onBeforeUnmount(() => {
         </main>
       </div>
 
-      <div v-if="!loading && (!isApprovedUpdate || !sellerOfferMode)" class="sticky bottom-3 z-30 mt-6">
+      <div v-if="!loading && (!isApprovedUpdate || !sellerOfferMode)" class="sticky bottom-3 z-20 mt-6">
         <div class="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white/90 dark:bg-slate-950/80 backdrop-blur-xl shadow-sm px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <div class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
             Step <span class="font-semibold text-slate-800 dark:text-slate-100">{{ step }}</span> of 5

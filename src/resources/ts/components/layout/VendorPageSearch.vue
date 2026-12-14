@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useVendorNavigation } from './vendorNavigation'
 
@@ -17,6 +17,11 @@ function move(step: number) {
   }
   open.value = true
 }
+
+watch([open, active, matches], () => {
+  if (open.value) document.getElementById('page-' + active.value)?.scrollIntoView({ block: 'nearest' })
+}, { flush: 'post' })
+
 function select(index: number) {
   const target = matches.value[index]
   if (!target || !open.value) return

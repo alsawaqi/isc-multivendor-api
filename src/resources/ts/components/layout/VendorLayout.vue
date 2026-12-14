@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref } from 'vue'
+import { sidebarCollapsed as collapsed } from './vendorNavigation'
 import VendorSidebar from './VendorSidebar.vue'
 import VendorTopbar from './VendorTopbar.vue'
 
 defineProps<{ vendorName?: string, vendorEmail?: string }>()
-const collapsed = ref(false)
 const drawer = ref<HTMLDialogElement>()
 const desktop = window.matchMedia('(min-width: 1024px)')
 function closeDrawer() {

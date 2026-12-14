@@ -457,7 +457,7 @@ const categoryBlocks = computed(() => {
       value: textOf(p?.brand, ["Products_Brands_Name", "name"]),
     },
     {
-      label: "Manufacture",
+      label: "Manufacturer",
       value: textOf(p?.manufacture, ["Products_Manufacture_Name", "name"]),
     },
     {
@@ -476,7 +476,7 @@ watch(() => route.fullPath, fetchDetail)
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
       <VendorPageHeader
         title="Product Details"
-        :description="`View full product information, specs, images, and request timeline (${source}).`"
+        description="Review specifications, images and the history of this listing."
         icon="fa-solid fa-box-open"
       >
         <template #actions>
@@ -565,7 +565,7 @@ watch(() => route.fullPath, fetchDetail)
                   :key="block.label"
                   class="rounded-xl border border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-3"
                 >
-                  <p class="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
+                  <p class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
                     {{ block.label }}
                   </p>
                   <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 break-words">

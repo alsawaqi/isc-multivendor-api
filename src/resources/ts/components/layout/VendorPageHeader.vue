@@ -1,5 +1,10 @@
 <script setup lang="ts">
-defineProps<{ title: string, description?: string, subtitle?: string, icon?: string }>()
+import { watch } from 'vue'
+
+const props = defineProps<{ title: string, description?: string, subtitle?: string, icon?: string }>()
+watch(() => props.title, title => {
+  document.title = title + ' | ISC Vendor Portal'
+}, { immediate: true })
 </script>
 
 <template>
