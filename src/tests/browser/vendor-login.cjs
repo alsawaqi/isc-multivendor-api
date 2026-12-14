@@ -269,6 +269,7 @@ test('vendor workspace, date filters and approval gate', async t => {
   await page.evaluate(() => { document.documentElement.dir = 'ltr' })
   await openFilters()
   await page.setViewportSize({width: 1024, height: 768})
+  await drawer.waitFor({ state: 'detached' })
   await refresh.waitFor()
   assert.equal(await drawer.count(), 0)
   await page.setViewportSize({width: 390, height: 844})
