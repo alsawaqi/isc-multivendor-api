@@ -1,51 +1,33 @@
-<template>
-  <div class="min-h-screen flex bg-slate-50 dark:bg-slate-900">
-
-    <!-- Sidebar -->
-    <VendorSidebar
-      :open="isMobileSidebarOpen"
-      :collapsed="isSidebarCollapsed"
-      :active-key="activeKey"
-      @navigate="onNavigate"
-      @close="isMobileSidebarOpen = false"
-    />
-
-    <!-- MAIN AREA -->
-    <div class="flex-1 flex flex-col min-w-0">
-
-      <VendorTopbar
-        :collapsed="isSidebarCollapsed"
-        :vendor-name="vendorName"
-        :vendor-email="vendorEmail"
-        @toggleSidebar="isSidebarCollapsed = !isSidebarCollapsed"
-        @toggleMobileSidebar="isMobileSidebarOpen = true"
-      />
-
-      <!-- PAGE CONTENT -->
-      <main class="flex-1 px-4 sm:px-6 lg:px-8 py-5 space-y-4 overflow-y-auto">
-        <slot />
-      </main>
-
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, onBeforeUnmount, ref } from 'vue'
 import VendorSidebar from './VendorSidebar.vue'
 import VendorTopbar from './VendorTopbar.vue'
 
-const props = defineProps<{
-  vendorName?: string
-  vendorEmail?: string
-}>()
-
-const isMobileSidebarOpen = ref(false)
-const isSidebarCollapsed = ref(false)
-const activeKey = ref('overview')
-
-const onNavigate = (key: string) => {
-  activeKey.value = key
-  isMobileSidebarOpen.value = false
+defineProps<{ vendorName?: string, vendorEmail?: string }>()
+const collapsed = ref(false)
+const drawer = ref<HTMLDialogElement>()
+const desktop = window.matchMedia('(min-width: 1024px)')
+function closeDrawer() {
+  drawer.value?.close()
 }
+onMounted(() => desktop.addEventListener('change', closeDrawer))
+onBeforeUnmount(() => desktop.removeEventListener('change', closeDrawer))
 </script>
+
+<template>
+  <div class="vendor-space flex min-h-screen">
+    <aside class="hidden lg:block sticky top-0 self-start">
+      <VendorSidebar :collapsed="collapsed" />
+    </aside>
+    <dialog ref="drawer" class="vendor-drawer" aria-label="Vendor menu" @click.self="closeDrawer">
+      <VendorSidebar @navigate="closeDrawer">
+        <button class="ml-auto w-10 h-10 text-2xl" aria-label="Close sidebar" autofocus @click="closeDrawer">×</button>
+      </VendorSidebar>
+    </dialog>
+    <div class="flex-1 min-w-0">
+      <VendorTopbar :collapsed="collapsed" :vendor-name="vendorName" :vendor-email="vendorEmail"
+        @toggleSidebar="collapsed = !collapsed" @toggleMobileSidebar="drawer?.showModal()" />
+      <main class="vendor-content"><slot /></main>
+    </div>
+  </div>
+</template>

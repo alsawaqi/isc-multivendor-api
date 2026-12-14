@@ -239,8 +239,8 @@ function prevPage() {
   <VendorLayout>
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
       <VendorPageHeader
-        title="Products"
-        subtitle="Track what is under review (temporary) and what is approved (live catalog)."
+        title="Product catalogue"
+        subtitle="Review submitted products and manage approved listings."
       />
 
       <!-- Tabs + Controls -->

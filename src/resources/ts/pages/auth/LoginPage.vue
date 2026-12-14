@@ -70,12 +70,12 @@ async function handleSubmit() {
 
 <template>
   <main
-    class="flex min-h-screen min-h-dvh items-center justify-center bg-slate-50 bg-gradient-to-br from-sky-100 via-slate-50 to-emerald-50 p-3 sm:p-6 dark:from-slate-950 dark:via-slate-900 dark:to-sky-950"
+    class="vendor-access flex min-h-screen min-h-dvh items-center justify-center bg-slate-50 bg-gradient-to-br from-sky-100 via-slate-50 to-emerald-50 p-3 sm:p-6 dark:from-slate-950 dark:via-slate-900 dark:to-sky-950"
   >
     <div class="grid w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-soft md:max-w-4xl md:grid-cols-2 dark:border-slate-700 dark:bg-slate-900">
-      <div class="hidden flex-col justify-between gap-12 bg-gradient-to-br from-sky-900 to-sky-700 p-8 text-white md:flex lg:p-10">
+      <div class="vendor-photo hidden flex-col justify-between gap-12 bg-gradient-to-br from-sky-900 to-sky-700 p-8 text-white md:flex lg:p-10">
         <div class="flex items-center gap-3">
-          <span aria-hidden="true" class="grid h-10 w-10 place-items-center rounded-2xl bg-white/15 text-xl font-semibold">V</span>
+          <img src="../../assets/logo.jpg" alt="ISC" class="w-20 p-1 bg-white rounded" />
           <div>
             <p class="text-xs font-semibold uppercase tracking-[0.15em] text-sky-100">Vendor Portal</p>
             <p class="font-semibold">ISC Multi-Vendor</p>
@@ -91,6 +91,7 @@ async function handleSubmit() {
       </div>
 
       <div class="min-w-0 px-5 py-6 text-slate-900 sm:p-8 lg:p-10 dark:text-slate-50">
+        <img src="../../assets/logo.jpg" alt="ISC" class="w-20 mb-4 p-1 bg-white rounded md:hidden" />
         <header class="mb-6 flex items-start justify-between gap-2">
           <div>
             <p class="text-xs font-semibold uppercase tracking-[0.14em] text-sky-700 dark:text-sky-300">

@@ -252,8 +252,7 @@ onMounted(async () => {
 <template>
   <VendorLayout>
     <VendorPageHeader
-      title="Complete your profile"
-      description="Add your business, address, bank and payout details to unlock your dashboard and start adding products."
+      title="Business profile"
       icon="fa-solid fa-clipboard-check"
     />
 

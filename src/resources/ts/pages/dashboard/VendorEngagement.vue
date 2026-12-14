@@ -145,7 +145,7 @@ onMounted(fetchRows)
   <VendorLayout>
     <VendorPageHeader
       title="Reviews & Q&A"
-      description="Read customer reviews, answer product questions, and keep your catalog conversation professional."
+      description="Read customer reviews and answer product questions."
       icon="fa-solid fa-comments"
     >
       <template #actions>
@@ -163,7 +163,7 @@ onMounted(fetchRows)
       {{ error }}
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="vendor-totals grid grid-cols-1 sm:grid-cols-3 gap-4">
       <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-4">
         <p class="text-xs text-slate-500">Visible Total</p>
         <p class="text-xl font-semibold text-slate-900 dark:text-slate-50">{{ total }}</p>
@@ -244,7 +244,7 @@ onMounted(fetchRows)
       </div>
 
       <div v-else class="overflow-x-auto">
-        <table class="min-w-[1080px] w-full text-sm">
+        <table class="vendor-records min-w-[1080px] w-full text-sm">
           <caption class="sr-only">Vendor product reviews and questions</caption>
           <thead class="bg-slate-50 dark:bg-slate-900/50 text-slate-500">
             <tr>
@@ -260,29 +260,29 @@ onMounted(fetchRows)
           </thead>
           <tbody>
             <tr v-for="row in rows" :key="row.id" class="border-t border-slate-100 dark:border-slate-800 align-top">
-              <td class="px-4 py-3">
+              <td data-label="Product" class="px-4 py-3">
                 <div class="font-medium text-slate-900 dark:text-slate-50">{{ productName(row) }}</div>
                 <div class="text-xs text-slate-500">{{ fmtDate(row.created_at) }}</div>
               </td>
-              <td class="px-4 py-3">{{ customerName(row) }}</td>
-              <td v-if="activeTab === 'reviews'" class="px-4 py-3">
+              <td data-label="Customer" class="px-4 py-3">{{ customerName(row) }}</td>
+              <td data-label="Rating" v-if="activeTab === 'reviews'" class="px-4 py-3">
                 <div class="font-semibold text-amber-600">{{ row.Rating || 0 }}/5</div>
                 <div v-if="row.Verified_Purchase" class="text-xs text-emerald-600">Verified purchase</div>
               </td>
-              <td class="px-4 py-3 max-w-sm">
+              <td data-label="Content" class="px-4 py-3 max-w-sm">
                 <div class="font-medium text-slate-900 dark:text-slate-50">{{ rowTitle(row) }}</div>
                 <p class="mt-1 text-slate-600 dark:text-slate-300 whitespace-pre-wrap">{{ rowText(row) }}</p>
               </td>
-              <td class="px-4 py-3">
+              <td data-label="Status" class="px-4 py-3">
                 <span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize" :class="statusClass(row.Status)">
                   {{ row.Status || "pending" }}
                 </span>
               </td>
-              <td class="px-4 py-3 text-xs text-slate-500">
+              <td data-label="Signals" class="px-4 py-3 text-xs text-slate-500">
                 <div>Helpful: {{ row.Helpful_Count || 0 }}</div>
                 <div>Reports: {{ row.Report_Count || 0 }}</div>
               </td>
-              <td class="px-4 py-3 max-w-xs">
+              <td data-label="Replies" class="px-4 py-3 max-w-xs">
                 <div v-if="responses(row).length" class="space-y-2">
                   <div v-for="reply in responses(row)" :key="reply.id" class="rounded-xl bg-slate-50 dark:bg-slate-900 p-3">
                     <div class="text-xs font-semibold text-slate-500 capitalize">{{ responseType(reply) }}</div>
@@ -291,7 +291,7 @@ onMounted(fetchRows)
                 </div>
                 <span v-else class="text-xs text-slate-500">No response yet</span>
               </td>
-              <td class="px-4 py-3 w-72">
+              <td data-label="Respond" class="px-4 py-3 w-72">
                 <label class="sr-only" :for="`vendor-response-${activeTab}-${row.id}`">
                   Reply to {{ tabLabel }} {{ row.id }}
                 </label>

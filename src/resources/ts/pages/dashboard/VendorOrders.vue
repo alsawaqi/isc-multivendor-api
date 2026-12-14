@@ -125,8 +125,8 @@ onMounted(fetchOrders)
 <template>
   <VendorLayout>
     <VendorPageHeader
-      title="Vendor Orders"
-      description="Read-only list of your vendor orders, commission status, and payout state."
+      title="Orders"
+      description="Track order status, commission and payouts."
       icon="fa-solid fa-cart-shopping"
     >
       <template #actions>
@@ -200,7 +200,7 @@ onMounted(fetchOrders)
       <div v-if="loading" class="p-6 text-sm text-slate-500">Loading vendor orders...</div>
 
       <div v-else class="overflow-x-auto">
-        <table class="min-w-full text-sm">
+        <table class="vendor-records min-w-full text-sm">
           <thead class="bg-slate-50 dark:bg-slate-900/50 text-slate-500">
             <tr>
               <th class="px-4 py-3 text-left">Vendor Order</th>
@@ -220,9 +220,9 @@ onMounted(fetchOrders)
               :key="r.id"
               class="border-t border-slate-100 dark:border-slate-800"
             >
-              <td class="px-4 py-3 font-medium">{{ r.Vendor_Order_Code || ("#" + r.id) }}</td>
-              <td class="px-4 py-3">#{{ r.Orders_Placed_Id }}</td>
-              <td class="px-4 py-3">
+              <td data-label="Vendor Order" class="px-4 py-3 font-medium">{{ r.Vendor_Order_Code || ("#" + r.id) }}</td>
+              <td data-label="Order" class="px-4 py-3">#{{ r.Orders_Placed_Id }}</td>
+              <td data-label="Status" class="px-4 py-3">
                 <div class="flex flex-col gap-1">
                   <span class="text-xs rounded-full px-2 py-0.5 w-fit bg-slate-100 dark:bg-slate-800">
                     {{ r.Status || "pending" }}
@@ -239,12 +239,12 @@ onMounted(fetchOrders)
                   </span>
                 </div>
               </td>
-              <td class="px-4 py-3 text-right">{{ money(r.Sub_Total) }}</td>
-              <td class="px-4 py-3 text-right">{{ money(r.Commission_Amount) }}</td>
-              <td class="px-4 py-3 text-right font-semibold text-emerald-600">{{ money(calcNet(r)) }}</td>
-              <td class="px-4 py-3 text-center">{{ r.Items_Count ?? 0 }}</td>
-              <td class="px-4 py-3 text-xs text-slate-500">{{ fmtDate(r.created_at) }}</td>
-              <td class="px-4 py-3 text-right">
+              <td data-label="Sub Total" class="px-4 py-3 text-right">{{ money(r.Sub_Total) }}</td>
+              <td data-label="Commission" class="px-4 py-3 text-right">{{ money(r.Commission_Amount) }}</td>
+              <td data-label="Net" class="px-4 py-3 text-right font-semibold text-emerald-600">{{ money(calcNet(r)) }}</td>
+              <td data-label="Items" class="px-4 py-3 text-center">{{ r.Items_Count ?? 0 }}</td>
+              <td data-label="Created" class="px-4 py-3 text-xs text-slate-500">{{ fmtDate(r.created_at) }}</td>
+              <td data-label="Action" class="px-4 py-3 text-right">
                 <button
                   class="h-8 px-3 rounded-lg border border-slate-300 dark:border-slate-700 text-xs hover:bg-slate-50 dark:hover:bg-slate-900"
                   @click="openDetail(r)"
@@ -333,7 +333,7 @@ onMounted(fetchOrders)
               Order Items
             </div>
             <div class="overflow-x-auto">
-              <table class="min-w-full text-sm">
+              <table class="vendor-records min-w-full text-sm">
                 <thead class="bg-slate-50 dark:bg-slate-900/50 text-slate-500">
                   <tr>
                     <th class="px-3 py-2 text-left">Product</th>
@@ -351,13 +351,13 @@ onMounted(fetchOrders)
                     :key="item.id"
                     class="border-t border-slate-100 dark:border-slate-800"
                   >
-                    <td class="px-3 py-2">{{ item.Product_Name || item.Product_Name_Ar || ("Product #" + item.Products_Id) }}</td>
-                    <td class="px-3 py-2 text-xs">{{ item.Product_Code || item.Inhouse_Barcode_Source || "-" }}</td>
-                    <td class="px-3 py-2 text-right">{{ item.Quantity }}</td>
-                    <td class="px-3 py-2 text-right">{{ money(item.Price) }}</td>
-                    <td class="px-3 py-2 text-right">{{ money(item.Subtotal) }}</td>
-                    <td class="px-3 py-2 text-right">{{ money(item.Vat) }}</td>
-                    <td class="px-3 py-2">{{ item.Status || "-" }}</td>
+                    <td data-label="Product" class="px-3 py-2">{{ item.Product_Name || item.Product_Name_Ar || ("Product #" + item.Products_Id) }}</td>
+                    <td data-label="Code" class="px-3 py-2 text-xs">{{ item.Product_Code || item.Inhouse_Barcode_Source || "-" }}</td>
+                    <td data-label="Qty" class="px-3 py-2 text-right">{{ item.Quantity }}</td>
+                    <td data-label="Price" class="px-3 py-2 text-right">{{ money(item.Price) }}</td>
+                    <td data-label="Subtotal" class="px-3 py-2 text-right">{{ money(item.Subtotal) }}</td>
+                    <td data-label="VAT" class="px-3 py-2 text-right">{{ money(item.Vat) }}</td>
+                    <td data-label="Status" class="px-3 py-2">{{ item.Status || "-" }}</td>
                   </tr>
                   <tr v-if="!detail.items?.length">
                     <td colspan="7" class="px-3 py-6 text-center text-slate-500">No items found.</td>

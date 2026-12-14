@@ -103,12 +103,12 @@ const goToLogin = () => router.push('/')
 
 <template>
   <div
-    class="relative min-h-screen flex items-center justify-center overflow-hidden bg-slate-50 dark:bg-slate-950 transition-colors duration-300"
+    class="vendor-access relative min-h-screen flex items-center justify-center overflow-hidden bg-slate-50 dark:bg-slate-950 transition-colors duration-300"
   >
     <!-- Theme toggle -->
     <button
       type="button"
-      @click="toggleTheme"
+      @click="toggleTheme" aria-label="Toggle theme"
       class="z-20 absolute top-4 right-4 inline-flex items-center gap-2 rounded-full border border-slate-200/70 dark:border-slate-700/70 bg-white/80 dark:bg-slate-900/80 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
     >
       <span
@@ -126,31 +126,17 @@ const goToLogin = () => router.push('/')
       </span>
     </button>
 
-    <!-- Gradient background blobs -->
-    <div
-      class="blob blob--top pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_#0ea5e966,_transparent_55%),_radial-gradient(circle_at_bottom,_#22c55e44,_transparent_55%)]"
-    ></div>
-
-    <!-- Subtle grid pattern -->
-    <div
-      class="blob blob--bottom pointer-events-none absolute inset-0 opacity-35 mix-blend-soft-light bg-[linear-gradient(to_right,_rgba(148,163,184,0.18)_1px,_transparent_1px),linear-gradient(to_bottom,_rgba(148,163,184,0.18)_1px,_transparent_1px)] bg-[size:36px_36px]"
-    ></div>
-
     <!-- Main card -->
     <div
-      class="relative z-10 w-full max-w-3xl md:max-w-4xl mx-4 my-8 rounded-3xl bg-white/90 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700/60 shadow-soft backdrop-blur-xl overflow-hidden animate-card-pop transition-colors duration-300"
+      class="relative z-10 w-full max-w-3xl md:max-w-4xl mx-4 my-16 rounded-3xl bg-white/90 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700/60 shadow-soft backdrop-blur-xl overflow-hidden animate-card-pop transition-colors duration-300"
     >
       <div class="grid md:grid-cols-2">
         <!-- Left branding side -->
         <div
-          class="hidden md:flex flex-col justify-between bg-gradient-to-br from-primary-500 to-sky-500 text-white p-8"
+          class="vendor-photo hidden md:flex flex-col justify-between bg-gradient-to-br from-primary-500 to-sky-500 text-white p-8"
         >
           <div class="flex items-center gap-2">
-            <div
-              class="h-9 w-9 rounded-2xl bg-white/10 flex items-center justify-center shadow-md"
-            >
-              <span class="text-xl font-semibold tracking-tight">Vsss</span>
-            </div>
+            <img src="../../assets/logo.jpg" alt="ISC" class="w-20 p-1 bg-white rounded" />
             <div class="leading-tight">
               <p class="text-sm uppercase tracking-[0.15em] text-white/70">
                 Vendor Portal
@@ -163,7 +149,7 @@ const goToLogin = () => router.push('/')
 
           <div class="space-y-2">
             <h2 class="text-xl font-semibold">
-              Become a partner 🚀
+              Become a partner
             </h2>
             <p class="text-sm text-white/80">
               Register your business to start selling on ISC. Our team will review
@@ -179,8 +165,8 @@ const goToLogin = () => router.push('/')
         </div>
 
         <!-- Right form side -->
-        <div class="p-8 sm:p-10 bg-white/95 dark:bg-slate-900/80 transition-colors duration-300">
-          <!-- Success state -->
+        <div class="p-5 sm:p-10 bg-white/95 dark:bg-slate-900/80 transition-colors duration-300">
+          <img src="../../assets/logo.jpg" alt="ISC" class="w-20 mb-4 p-1 bg-white rounded md:hidden" />
           <div v-if="submitted" class="flex flex-col items-center text-center gap-4 py-6">
             <div class="h-14 w-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl">
               ✓
@@ -437,34 +423,8 @@ const goToLogin = () => router.push('/')
   animation: card-pop 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
-@keyframes blob-float {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.92;
-  }
-  50% {
-    transform: translate3d(0, 12px, 0) scale(1.03);
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(0, -10px, 0) scale(1.02);
-    opacity: 0.96;
-  }
-}
-
-.blob {
-  animation: blob-float 18s ease-in-out infinite alternate;
-  will-change: transform, opacity;
-}
-
-.blob--bottom {
-  animation-duration: 22s;
-  animation-delay: 4s;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .animate-card-pop,
-  .blob {
+  .animate-card-pop {
     animation: none !important;
     transition: none !important;
     transform: none !important;

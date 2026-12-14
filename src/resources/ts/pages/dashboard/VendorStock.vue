@@ -258,7 +258,7 @@ onMounted(fetchProducts)
         {{ error }}
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+      <div class="vendor-totals grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
         <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-4">
           <p class="text-xs text-slate-500">Live products</p>
           <p class="mt-1 text-2xl font-semibold text-slate-900 dark:text-slate-50">{{ meta?.total || 0 }}</p>

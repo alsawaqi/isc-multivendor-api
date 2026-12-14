@@ -91,7 +91,7 @@ onMounted(fetchPayouts)
 <template>
   <VendorLayout>
     <VendorPageHeader
-      title="Vendor Payouts"
+      title="Payouts"
       description="See commission deductions, expected payouts, and paid payout history."
       icon="fa-solid fa-money-bill-transfer"
     >
@@ -111,13 +111,13 @@ onMounted(fetchPayouts)
     </div>
 
     <!-- Summary bar -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="vendor-totals grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-4">
-        <p class="text-xs text-slate-500">Paid in Current Page</p>
+        <p class="text-xs text-slate-500">Paid on this page (OMR)</p>
         <p class="text-xl font-semibold text-emerald-600">{{ money(paidTotal) }}</p>
       </div>
       <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-4">
-        <p class="text-xs text-slate-500">Pending in Current Page</p>
+        <p class="text-xs text-slate-500">Pending on this page (OMR)</p>
         <p class="text-xl font-semibold text-amber-600">{{ money(pendingTotal) }}</p>
       </div>
     </div>
@@ -183,7 +183,7 @@ onMounted(fetchPayouts)
       <div v-if="loading" class="p-6 text-sm text-slate-500">Loading payouts...</div>
 
       <div v-else class="overflow-x-auto">
-        <table class="min-w-full text-sm">
+        <table class="vendor-records min-w-full text-sm">
           <thead class="bg-slate-50 dark:bg-slate-900/50 text-slate-500">
             <tr>
               <th class="px-4 py-3 text-left">Vendor Order</th>
@@ -203,18 +203,18 @@ onMounted(fetchPayouts)
               :key="r.id"
               class="border-t border-slate-100 dark:border-slate-800"
             >
-              <td class="px-4 py-3 font-medium">{{ r.Vendor_Order_Code || ("#" + r.id) }}</td>
-              <td class="px-4 py-3">#{{ r.Orders_Placed_Id }}</td>
-              <td class="px-4 py-3 text-right">{{ money(r.Sub_Total) }}</td>
-              <td class="px-4 py-3 text-right">
+              <td data-label="Vendor Order" class="px-4 py-3 font-medium">{{ r.Vendor_Order_Code || ("#" + r.id) }}</td>
+              <td data-label="Order" class="px-4 py-3">#{{ r.Orders_Placed_Id }}</td>
+              <td data-label="Sub Total" class="px-4 py-3 text-right">{{ money(r.Sub_Total) }}</td>
+              <td data-label="Commission" class="px-4 py-3 text-right">
                 {{ money(r.Commission_Amount) }}
                 <div class="text-[11px] text-slate-500" v-if="r.Commission_Type">
                   {{ r.Commission_Type }}{{ r.Commission_Value != null ? ` (${r.Commission_Value})` : "" }}
                 </div>
               </td>
-              <td class="px-4 py-3 text-right font-medium">{{ money(r.Expected_Payout_Amount) }}</td>
-              <td class="px-4 py-3 text-right">{{ money(r.Payout_Amount) }}</td>
-              <td class="px-4 py-3">
+              <td data-label="Expected Payout" class="px-4 py-3 text-right font-medium">{{ money(r.Expected_Payout_Amount) }}</td>
+              <td data-label="Paid Amount" class="px-4 py-3 text-right">{{ money(r.Payout_Amount) }}</td>
+              <td data-label="Payout Status" class="px-4 py-3">
                 <span
                   class="text-xs rounded-full px-2 py-0.5"
                   :class="(r.Payout_Status || 'unpaid') === 'paid'
@@ -226,8 +226,8 @@ onMounted(fetchPayouts)
                   {{ r.Payout_Status || "unpaid" }}
                 </span>
               </td>
-              <td class="px-4 py-3 text-xs text-slate-500">{{ fmtDate(r.Payout_At) }}</td>
-              <td class="px-4 py-3 text-xs">{{ r.Payout_Reference || "-" }}</td>
+              <td data-label="Paid At" class="px-4 py-3 text-xs text-slate-500">{{ fmtDate(r.Payout_At) }}</td>
+              <td data-label="Reference" class="px-4 py-3 text-xs">{{ r.Payout_Reference || "-" }}</td>
             </tr>
 
             <tr v-if="rows.length === 0">

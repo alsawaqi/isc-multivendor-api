@@ -358,15 +358,15 @@ function goPrev() {
     <VendorLayout>
       <div class="max-w-6xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
         <VendorPageHeader
-          title="Add New Product (Pending Approval)"
-          subtitle="Create a product in the temporary table. Admin will review and approve it."
+          title="Add product"
+          subtitle="Submit your product for approval before it goes on sale."
         />
 
         <!-- Progress -->
         <div class="mt-5 rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white/80 dark:bg-slate-950/60 backdrop-blur-xl shadow-sm overflow-hidden">
           <div class="px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-              <div class="h-9 w-9 rounded-xl bg-gradient-to-br from-sky-500 to-primary-600 text-white flex items-center justify-center font-semibold">
+              <div class="h-9 w-9 rounded-xl bg-blue-700 text-white flex items-center justify-center font-semibold">
                 {{ step }}
               </div>
               <div class="leading-tight">
@@ -388,7 +388,7 @@ function goPrev() {
               </div>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="hidden sm:flex items-center gap-2">
               <button
                 class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow-sm transition"
                 :disabled="step === 1"
@@ -399,7 +399,7 @@ function goPrev() {
 
               <button
                 v-if="step < 4"
-                class="px-3 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-primary-600 to-sky-500 hover:brightness-105 shadow-sm transition disabled:opacity-60 disabled:cursor-not-allowed"
+                class="px-3 py-2 rounded-xl text-xs font-semibold text-white bg-primary-600 hover:brightness-105 shadow-sm transition disabled:opacity-60 disabled:cursor-not-allowed"
                 :disabled="step === 1 && !step1Valid"
                 @click="goNext"
               >
@@ -423,7 +423,7 @@ function goPrev() {
 
           <div class="h-[3px] bg-slate-100 dark:bg-slate-900">
             <div
-              class="h-full bg-gradient-to-r from-primary-600 to-sky-500 transition-all duration-500"
+              class="h-full bg-primary-600 transition-all duration-500"
               :style="{ width: `${(step / 4) * 100}%` }"
             />
           </div>
@@ -764,12 +764,12 @@ function goPrev() {
 </div>
 
 <!-- Sticky bottom actions -->
-<div class="sticky bottom-3 z-30 mt-6">
+<div class="sticky bottom-3 z-20 mt-6">
   <div
     class="rounded-2xl border border-slate-200/70 dark:border-slate-800 bg-white/85 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm px-4 sm:px-6 py-3 flex items-center justify-between gap-3"
   >
     <div class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
-      Step <span class="font-semibold text-slate-800 dark:text-slate-100">{{ step }}</span> of 3
+      Step <span class="font-semibold text-slate-800 dark:text-slate-100">{{ step }}</span> of 4
     </div>
 
     <div class="flex items-center gap-2 ml-auto">
@@ -783,7 +783,7 @@ function goPrev() {
 
       <button
         v-if="step < 4"
-        class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-primary-600 to-sky-500 hover:brightness-105 shadow-sm transition disabled:opacity-60 disabled:cursor-not-allowed"
+        class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-primary-600 hover:brightness-105 shadow-sm transition disabled:opacity-60 disabled:cursor-not-allowed"
         :disabled="step === 1 && !step1Valid"
         @click="goNext"
       >

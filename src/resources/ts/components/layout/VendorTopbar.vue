@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
+import VendorPageSearch from './VendorPageSearch.vue'
 import { useRouter } from 'vue-router'
 import { useTheme } from '../../composables/useTheme'
 import { useVendorAuth } from '../../composables/useVendorAuth'
@@ -20,7 +21,7 @@ const router = useRouter()
 const auth = useVendorAuth()
 
 const { isDark, toggleTheme } = useTheme()
-const search = ref('')
+
 
 // ---- Identity: prefer the signed-in vendor, fall back to props ----
 const vendorNameSafe = computed<string>(() =>
@@ -159,7 +160,7 @@ onBeforeUnmount(() => {
   <header
     class="sticky top-0 z-30 w-full border-b border-slate-200/70 dark:border-slate-800/80 bg-white/90 dark:bg-slate-950/90 backdrop-blur-xl"
   >
-    <div class="flex items-center justify-between gap-3 px-3 sm:px-5 h-14 sm:h-16">
+    <div class="flex items-center gap-2 px-3 sm:px-5 sm:gap-5 h-16 lg:h-[68px]">
       <!-- LEFT: Brand + Hamburger -->
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
         <!-- Hamburger (MOBILE – opens slide-in sidebar) -->
@@ -199,60 +200,37 @@ onBeforeUnmount(() => {
           </span>
         </button>
 
-        <!-- Brand -->
-        <div class="hidden sm:flex items-center gap-2 min-w-0">
-          <div
-            class="h-8 w-8 rounded-2xl bg-gradient-to-br from-primary-500 to-sky-500 flex items-center justify-center text-white text-sm font-semibold shadow-md shadow-sky-900/40"
-          >
-            V
-          </div>
-          <div class="leading-tight hidden md:block">
-            <p class="text-[11px] uppercase font-semibold tracking-[0.18em] text-slate-400 dark:text-slate-500">
-              Vendor Portal
-            </p>
-            <p class="text-xs font-semibold text-slate-800 dark:text-slate-100">
-              ISC Multi-Vendor
-            </p>
-          </div>
-        </div>
+        <img src="../../assets/logo.jpg" alt="ISC" class="w-16 rounded bg-white p-1 lg:hidden" />
       </div>
-
-      <!-- CENTER: Search -->
-      <div class="flex-1 min-w-0 flex justify-center">
-        <div
-          class="hidden md:flex items-center gap-2 w-full max-w-xl px-3 py-1.5 rounded-full border border-slate-200/80 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/80 text-xs text-slate-500 dark:text-slate-400 shadow-sm focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-400 transition-all"
-        >
-          <i class="fa-solid fa-magnifying-glass text-slate-400 dark:text-slate-500 text-sm"></i>
-          <input
-            v-model="search"
-            type="text"
-            placeholder="Search products, orders, reports..."
-            class="flex-1 bg-transparent outline-none text-[13px] text-slate-700 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
-          />
-        </div>
-      </div>
+      <VendorPageSearch />
+      <div class="flex-1 md:hidden"></div>
 
       <!-- RIGHT -->
-      <div class="flex items-center gap-1 sm:gap-2">
+      <div class="ml-auto flex items-center gap-1 sm:gap-2">
         <!-- Theme toggle -->
         <button
           type="button"
-          class="inline-flex items-center justify-center h-9 w-9 rounded-full border border-slate-200/80 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
+          class="inline-flex items-center justify-center h-9 w-9 rounded-md border border-slate-200/80 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
+          :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
           @click="toggleTheme"
         >
-          <span v-if="isDark">🌙</span>
-          <span v-else>☀️</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true">
+            <g v-if="isDark"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g>
+            <path v-else d="M21 13A9 9 0 0 1 11 3a9.25 9.25 0 1 0 10 10Z"/>
+          </svg>
         </button>
 
         <!-- Notifications -->
         <div class="relative" ref="notifWrapperRef">
           <button
             type="button"
-            class="relative inline-flex items-center justify-center h-9 w-9 rounded-full border border-slate-200/80 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 text-slate-500 dark:text-slate-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
+            class="relative inline-flex items-center justify-center h-9 w-9 rounded-md border border-slate-200/80 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 text-slate-500 dark:text-slate-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
             @click="toggleNotif"
             aria-label="Notifications"
           >
-            <i class="fa-regular fa-bell text-sm"></i>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M5 11a7 7 0 0 1 14 0v3l2 3H3l2-3z M10 20a2 2 0 0 0 4 0 M12 2v2"/>
+            </svg>
             <span
               v-if="unreadCount > 0"
               class="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] rounded-full bg-rose-500 text-[9px] font-semibold text-white flex items-center justify-center px-[3px] shadow-sm"
@@ -264,7 +242,7 @@ onBeforeUnmount(() => {
           <transition name="fade-scale">
             <div
               v-if="notifOpen"
-              class="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl shadow-lg"
+              class="fixed right-3 sm:absolute sm:right-0 mt-2 w-80 max-w-[calc(100vw-24px)] max-h-[70dvh] overflow-y-auto rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl shadow-lg"
             >
               <div class="flex items-center justify-between px-3 py-2 border-b border-slate-200/70 dark:border-slate-700/70 sticky top-0 bg-white/95 dark:bg-slate-900/95">
                 <p class="text-xs font-semibold text-slate-800 dark:text-slate-100">Notifications</p>
@@ -307,21 +285,21 @@ onBeforeUnmount(() => {
           <!-- Trigger -->
           <button
             type="button"
-            class="inline-flex items-center gap-2 pl-1 pr-2 py-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-700 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
+            class="inline-flex items-center gap-2 pl-1 pr-2 py-1.5 rounded-md bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-700 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
             @click="toggleUserMenu"
             :aria-expanded="userMenuOpen ? 'true' : 'false'"
-            aria-haspopup="menu"
+            aria-label="Account menu" aria-haspopup="menu"
           >
             <div
-              class="h-8 w-8 rounded-full bg-gradient-to-br from-sky-500 to-primary-500 text-[13px] font-semibold text-white flex items-center justify-center"
+              class="h-8 w-8 rounded-full bg-blue-700 text-[13px] font-semibold text-white flex items-center justify-center"
             >
               {{ initials }}
             </div>
             <div class="hidden sm:flex flex-col items-start leading-tight max-w-[160px]">
-              <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
+              <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 max-w-full truncate">
                 {{ vendorNameSafe }}
               </span>
-              <span class="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+              <span class="text-[10px] text-slate-500 dark:text-slate-400 max-w-full truncate">
                 {{ vendorEmailSafe }}
               </span>
             </div>
@@ -340,10 +318,10 @@ onBeforeUnmount(() => {
               role="menu"
             >
               <div class="px-3 py-2 border-b border-slate-200/70 dark:border-slate-700/70">
-                <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
+                <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 max-w-full truncate">
                   {{ vendorNameSafe }}
                 </p>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 max-w-full truncate">
                   {{ vendorEmailSafe }}
                 </p>
               </div>

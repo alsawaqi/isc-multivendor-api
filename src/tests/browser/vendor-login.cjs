@@ -35,7 +35,7 @@ test('vendor sign-in against isolated API responses', async t => {
     const url = new URL(request.url())
     if (url.origin !== origin) return route.abort()
     if (request.isNavigationRequest()) return route.fulfill({contentType: 'text/html', body: shell})
-    if (/^\/build\/assets\/[\w.-]+\.(js|css)$/.test(url.pathname)) {
+    if (/^\/build\/assets\/[\w.-]+\.(js|css|woff2|jpg|webp)$/.test(url.pathname)) {
       return route.fulfill({path: path.join(build, url.pathname.substring('/build/'.length))})
     }
     if (url.pathname === '/vendor/auth/me') return route.fulfill({status: 401, json: {}})
@@ -126,5 +126,132 @@ test('vendor sign-in against isolated API responses', async t => {
   await submit.click()
   await page.waitForURL(origin + '/dashboard')
   assert.equal(await page.title(), 'Portal')
+  assert.deepEqual(errors, [])
+})
+
+test('vendor workspace, date filters and approval gate', async t => {
+  const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || undefined})
+  t.after(() => browser.close())
+  const page = await browser.newPage({viewport: {width: 1440, height: 950}, serviceWorkers: 'block'})
+  page.setDefaultTimeout(5000)
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  let approved = true, fail = false, empty = false, requests = 0
+  const sales = [34, 80, 71, 126, 115, 185, 103, 91, 126, 212, 185, 205, 260, 223]
+  const total = sales.reduce((a, b) => a + b, 0)
+  const product = {product_name: 'Three-phase induction motor', product_code: 'MTR-450',
+    product_id: 7, orders_count: 9, units_sold: 14, sales_total: 948}
+  const summary = {gross_sales: total, total_orders: 28, commission_total: total / 10,
+    net_earnings_total: total * .9, paid_payout_total: total * .9 - 365, pending_payout_total: 365,
+    requested_payout_total: 210, unpaid_payout_total: 155, paid_orders_count: 21,
+    requested_orders_count: 4, unpaid_orders_count: 3}
+  const products = {approved: {total: 128, data: []}, pending: {total: 6, data: []}}
+  await page.route('**/*', route => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (url.origin !== origin) return route.abort()
+    if (request.isNavigationRequest()) return route.fulfill({contentType: 'text/html', body: shell})
+    if (/^\/build\/assets\/[\w.-]+\.(js|css|woff2|jpg|webp)$/.test(url.pathname)) {
+      return route.fulfill({path: path.join(build, url.pathname.substring('/build/'.length))})
+    }
+    if (url.pathname === '/vendor/auth/me') return route.fulfill({json: {user: {
+      User_Name: 'Samir Hasan', email: 'team@example.invalid',
+      vendor: {Vendor_Name: 'Atlas Industrial', Approval_Status: approved ? 'approved' : 'pending'}
+    }}})
+    if (url.pathname === '/vendor/api/orders') return route.fulfill({json: {total: 1, data: [
+      {id: 1, Vendor_Order_Code: 'VO-2086', Orders_Placed_Id: 2086, Status: 'Delivered',
+        Payout_Status: 'paid', Sub_Total: 120, Commission_Amount: 12, Items_Count: 3}
+    ]}})
+    if (url.pathname === '/vendor/api/products/summary') return route.fulfill({json: products})
+    if (url.pathname === '/vendor/api/earnings/summary') {
+      requests++
+      if (fail) return route.fulfill({status: 503, json: {}})
+      return route.fulfill({json: {data: empty ? {
+        summary: Object.fromEntries(Object.keys(summary).map(key => [key, 0]))
+      } : {
+        summary, top_sold_product: product, top_products: [product],
+        sales_trend: sales.map((sales_total, i) => ({
+          date: '2026-12-' + String(i + 1).padStart(2, '0'), label: 'Dec ' + (i + 1), orders_count: 2, sales_total
+        })),
+        recent_orders: [{id: 1, Vendor_Order_Code: 'VO-2086', Orders_Placed_Id: 2086, Status: 'Delivered',
+          Payout_Status: 'paid', Sub_Total: 120, Commission_Amount: 12, Expected_Payout_Amount: 108,
+          created_at: '2026-12-11T09:00:00Z'}]
+      }}})
+    }
+    return route.fulfill({json: {data: []}})
+  })
+  const capture = async name => {
+    await page.evaluate(() => document.fonts.ready)
+    if (process.env.VENDOR_SCREENSHOTS) {
+      await page.screenshot({path: path.join(process.env.VENDOR_SCREENSHOTS, name + '.png')})
+    }
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width, name)
+  }
+  const button = name => page.getByRole('button', {name, exact: true})
+  const refresh = button('Refresh')
+  await page.goto(origin + '/dashboard')
+  await refresh.waitFor()
+  await capture('desktop')
+  await page.locator('summary').click()
+  assert.equal(await page.locator('details tbody tr').count(), 14)
+  await page.locator('summary').click()
+  await page.getByLabel('From', {exact: true}).fill('2026-12-01')
+  await refresh.click()
+  await page.getByText('Earnings and orders · 2026-12-01 – Today').waitFor()
+  fail = true
+  await page.getByLabel('To', {exact: true}).fill('2026-12-14')
+  await refresh.click()
+  await page.getByRole('alert').waitFor()
+  assert.ok(await page.getByText('Earnings and orders · 2026-12-01 – Today').isVisible())
+  await page.getByLabel('To', {exact: true}).fill('2026-11-30')
+  await refresh.click()
+  assert.equal(requests, 3)
+  fail = false
+  await button('Toggle sidebar').click()
+  await button('Switch to dark mode').click()
+  await page.setViewportSize({width: 1920, height: 1080})
+  await capture('wide')
+  await button('Switch to light mode').click()
+  const finder = page.getByRole('combobox', {name: 'Find a page'})
+  await finder.fill('product')
+  await finder.press('Escape')
+  assert.equal(await finder.getAttribute('aria-expanded'), 'false')
+  await finder.press('ArrowDown')
+  await finder.press('Enter')
+  await page.waitForURL('**/viewproducts')
+  await page.setViewportSize({width: 390, height: 844})
+  await capture('catalogue')
+  await button('Open sidebar').click()
+  await page.keyboard.press('Escape')
+  assert.ok(await button('Open sidebar').evaluate(el => el === document.activeElement))
+  await button('Open sidebar').click()
+  await page.getByRole('link', {name: 'Dashboard'}).click()
+  await refresh.waitFor()
+  await capture('mobile')
+  await button('Notifications').click()
+  await page.getByText('You have no notifications yet.').waitFor()
+  await capture('notifications')
+  empty = true
+  await page.setViewportSize({width: 820, height: 1024})
+  await page.reload()
+  await page.getByText('No orders for this period.').waitFor()
+  await capture('tablet')
+  await page.setViewportSize({width: 320, height: 700})
+  for (const route of ['orders', 'payouts', 'engagement', 'stock', 'products', 'viewproducts']) {
+    await page.goto(origin + '/' + route)
+    await page.locator('.vendor-heading h1').waitFor()
+    if (route === 'orders') {
+      const row = page.getByText('VO-2086')
+      await row.waitFor()
+      assert.equal(await row.evaluate(el => getComputedStyle(el, '::before').content), '"Vendor Order"')
+    }
+    await capture(route)
+  }
+  approved = false
+  await page.goto(origin + '/dashboard')
+  await page.waitForURL('**/profile')
+  await capture('profile')
+  await button('Open sidebar').click()
+  assert.deepEqual(await page.getByRole('navigation').getByRole('link').allTextContents(), ['Business profile'])
   assert.deepEqual(errors, [])
 })
